@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Ping Pong</title>
+<style>
+/* Dark theme: "grafito" from github.com/valalfuzzi/cozy-dark-themes */
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#12201c;--soft:#54625d;--line:#c9d3cf;--field:#f3f6f4;--table:#0b6b57;--on:#fff;--ball:#ff7a1a;--pick:#fff0e3;--warn:#a8320f;
+--round:ui-rounded,"SF Pro Rounded",Quicksand,Nunito,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--card:#202020;--ink:#e6e6e6;--soft:#a3a3a3;--line:rgba(255,255,255,.16);--field:#2c2c2c;--table:#12483c;--pick:#3b2a1d;--warn:#ffb39c}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.in{max-width:780px;margin:0 auto;padding:0 18px}
+.wide .in{max-width:1200px}
+/* The top of the page is the table: white edges and the line down the middle. */
+.table{background:var(--table);color:var(--on);border-bottom:5px solid var(--on);padding:40px 0 34px}
+h1{font:800 clamp(30px,6vw,46px)/1.06 var(--round);margin:0;text-wrap:balance}
+.table p{margin:12px 0 0;max-width:62ch}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+button{font:600 17px/1.2 var(--round);min-height:44px;padding:8px 18px;border-radius:99px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+#tabs [aria-selected=true]{background:#fff;color:#0b4f41;border-color:#fff}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+main{padding:10px 0 170px}
+p{margin:0 0 12px;white-space:pre-line}
+a{color:inherit;text-underline-offset:3px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px;margin:20px 0}
+.card small{font-size:15px;color:var(--soft)}
+h2{font:750 23px/1.2 var(--round);margin:0 0 8px}
+fieldset{border:0;padding:0;margin:16px 0}
+legend{padding:0;margin-bottom:10px;font-weight:600}
+.ask{font-weight:600}
+.opt{display:flex;gap:12px;align-items:center;min-height:48px;padding:10px 14px;margin-bottom:8px;border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.opt:hover{border-color:var(--soft)}
+.opt:has(:checked){background:var(--pick);border-color:var(--ball)}
+.opt input{width:20px;height:20px;flex:none;accent-color:#c9540a}
+textarea{display:block;width:100%;min-height:80px;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);resize:vertical}
+iframe{display:block;width:100%;height:72vh;margin-top:20px;border:2px solid var(--line);border-radius:12px;background:#fff}
+#bar{position:fixed;inset:auto 0 0;background:var(--table);color:var(--on);border-top:5px solid var(--on)}
+#row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:14px;max-width:1200px}
+#msg{flex:1 1 250px}
+#send{background:var(--ball);border-color:var(--ball);color:#241003}
+#copybox{margin-bottom:14px;min-height:120px}
+#ball{position:fixed;z-index:9;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--ball);pointer-events:none}
+#net{position:fixed;z-index:8;left:50%;bottom:0;width:4px;background:var(--on);transform-origin:bottom}
+</style>
+</head>
+<body>
+<header class="table"><div class="in">
+<h1 id="title"></h1>
+<p id="intro"></p>
+<div id="tabs" role="tablist"></div>
+</div></header>
+<main><div class="in" id="views"></div></main>
+<div id="bar"><div class="in" id="row">
+<span id="msg" role="status"></span>
+<button id="copy"></button>
+<button id="send"></button>
+</div><div class="in"><textarea id="copybox" readonly hidden></textarea></div></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
+const T={
+en:{send:'Send',copy:'Copy',copied:'Copied ✓',notes:'Notes (optional)',about:'Notes about ',all:'Your answers as text',
+  many:'Pick all that apply',one:'Pick one',here:'the chat that asked',chat:c=>`the “${c}” chat`,
+  count:(n,t,d)=>`${n} of ${t} answered. Goes to ${d}.`,sent:d=>`Sent to ${d} ✓ You can close this page.`,
+  off:'That chat is closed. Copy your answers and paste them in any chat.',q:'Question: ',a:'Answer: ',n:'Note: ',none:'(no answer)'},
+es:{send:'Enviar',copy:'Copiar',copied:'Copiado ✓',notes:'Notas (opcional)',about:'Notas sobre ',all:'Tus respuestas en texto',
+  many:'Marca todas las que apliquen',one:'Elige una',here:'chat que preguntó',chat:c=>`chat «${c}»`,
+  count:(n,t,d)=>`${n} de ${t} respondidas. Va al ${d}.`,sent:d=>`Enviado al ${d} ✓ Ya puedes cerrar esta página.`,
+  off:'Ese chat se cerró. Copia tus respuestas y pégalas en cualquier chat.',q:'Pregunta: ',a:'Respuesta: ',n:'Nota: ',none:'(sin respuesta)'}
+}[D.lang];
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+// Drafts live in this browser tab only, so a reload loses nothing and closing it leaves nothing.
+let A={},sent=false,off=false;
+try{A=JSON.parse(sessionStorage.getItem('draft'))||{}}catch{}
+const all=D.tabs.flatMap((t,i)=>t.cards.map((c,j)=>({...c,tab:i,id:i+'.'+j})));
+const ans=id=>A[id]||={pick:[],note:''};
+const to=D.chat?T.chat(D.chat):T.here;
+
+document.title=$('title').textContent=D.title;
+$('intro').textContent=D.intro;$('intro').hidden=!D.intro;
+$('send').textContent=T.send;$('copy').textContent=T.copy;$('copybox').setAttribute('aria-label',T.all);
+
+function status(){
+  if(sent)return;
+  const n=all.filter(c=>ans(c.id).pick.length||ans(c.id).note.trim()).length;
+  $('msg').textContent=off?T.off:T.count(n,all.length,to);
+  $('send').hidden=off;
+}
+function save(){try{sessionStorage.setItem('draft',JSON.stringify(A))}catch{}status()}
+
+function text(){
+  const out=[];let tab=-1;
+  all.forEach((c,i)=>{
+    const a=ans(c.id),l=[`${i+1}. ${c.title}`];
+    if(D.tabs.length>1&&c.tab!==tab){tab=c.tab;out.push('## '+D.tabs[tab].name)}
+    if(c.question)l.push('   '+T.q+c.question);
+    if(a.pick.length)l.push('   '+T.a+a.pick.map(k=>c.options[k]).join(' + '));
+    else if(c.options.length||!a.note.trim())l.push('   '+T.a+T.none);
+    if(a.note.trim())l.push('   '+T.n+a.note.trim().replace(/\n/g,'\n   '));
+    out.push(l.join('\n'));
+  });
+  return out.join('\n\n');
+}
+
+function card(c){
+  const a=ans(c.id),s=el('section',{className:'card'});
+  if(c.status)s.append(el('small',{textContent:c.status}));
+  s.append(el('h2',{textContent:c.title}));
+  if(c.text)s.append(el('p',{textContent:c.text}));
+  for(const l of c.links)s.append(el('p',{},el('a',{href:l.url,textContent:l.label,target:'_blank',rel:'noreferrer'})));
+  if(c.options.length){
+    const f=el('fieldset',{},el('legend',{textContent:c.question||(c.multi?T.many:T.one)}));
+    c.options.forEach((o,k)=>{
+      const i=el('input',{type:c.multi?'checkbox':'radio',name:'q'+c.id,checked:a.pick.includes(k)});
+      i.onchange=()=>{a.pick=c.multi?(i.checked?[...a.pick,k].sort((x,y)=>x-y):a.pick.filter(x=>x!==k)):[k];save()};
+      f.append(el('label',{className:'opt'},i,el('span',{textContent:o})));
+    });
+    s.append(f);
+  }else if(c.question)s.append(el('p',{className:'ask',textContent:c.question}));
+  const n=el('textarea',{value:a.note,placeholder:T.notes});
+  n.setAttribute('aria-label',T.about+c.title);
+  n.oninput=()=>{a.note=n.value;save()};
+  s.append(n);return s;
+}
+
+const views=D.tabs.map((t,i)=>{
+  const v=el('div');
+  if(t.preview){const f=el('iframe',{src:t.preview,title:t.name});f.setAttribute('sandbox','allow-scripts');v.append(f)}
+  v.append(...all.filter(c=>c.tab===i).map(card));$('views').append(v);return v;
+});
+const tabs=D.tabs.map((t,i)=>{const b=el('button',{textContent:t.name,onclick:()=>show(i)});b.setAttribute('role','tab');$('tabs').append(b);return b});
+function show(i){
+  views.forEach((v,k)=>v.hidden=k!==i);tabs.forEach((b,k)=>b.setAttribute('aria-selected',k===i));
+  document.body.classList.toggle('wide',!!D.tabs[i].preview);
+}
+$('tabs').hidden=D.tabs.length<2;show(0);
+
+// The answer crosses the net: from the Send button, one bounce, and off to the chat.
+async function serve(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const b=$('send').getBoundingClientRect(),bar=$('bar').getBoundingClientRect(),W=innerWidth;
+  const ball=el('div',{id:'ball'}),net=el('div',{id:'net'});net.style.height=bar.height+46+'px';
+  document.body.append(net,ball);
+  net.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:180,easing:'cubic-bezier(.2,.9,.3,1.25)'});
+  const x0=b.left+b.width/2-13,y0=b.top+b.height/2-13,floor=bar.top-26,hit=W*.24,frames=[];
+  const arc=(x1,y1,x2,y2,h,from,to)=>{for(let k=0;k<=14;k++){const t=k/14;
+    frames.push({offset:from+(to-from)*t,transform:`translate(${x1+(x2-x1)*t}px,${y1+(y2-y1)*t-h*4*t*(1-t)}px)`})}};
+  arc(x0,y0,hit,floor,190,0,.62);arc(hit,floor,-60,floor-70,80,.62,1);
+  await ball.animate(frames,{duration:1150,fill:'forwards'}).finished;
+  ball.remove();
+  await net.animate([{transform:'scaleY(1)'},{transform:'scaleY(0)'}],{duration:160,fill:'forwards'}).finished;
+  net.remove();
+}
+
+$('copy').onclick=async()=>{
+  $('copybox').value=text();$('copybox').hidden=false;
+  try{await navigator.clipboard.writeText($('copybox').value);$('copy').textContent=T.copied}catch{$('copybox').select()}
+  setTimeout(()=>$('copy').textContent=T.copy,2000);
+};
+$('send').onclick=async()=>{
+  $('send').disabled=true;
+  try{
+    const r=await fetch('send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text()})});
+    if(!r.ok)throw 0;
+    sent=true;
+    document.querySelectorAll('main input,main textarea').forEach(e=>e.disabled=true);
+    try{sessionStorage.removeItem('draft')}catch{}
+    await serve();
+    $('send').hidden=$('copy').hidden=$('copybox').hidden=true;$('msg').textContent=T.sent(to);
+  }catch{if(!sent){$('send').disabled=false;off=true;status()}}
+};
+setInterval(async()=>{if(sent)return;try{off=!(await fetch('ping')).ok}catch{off=true}status()},4000);
+status();
+}
+</script>
+</body>
+</html>

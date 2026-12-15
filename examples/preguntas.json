@@ -1,0 +1,35 @@
+{
+  "title": "Ayúdame a terminar la página de tu panadería",
+  "intro": "Tres decisiones rápidas y sigo trabajando.",
+  "chat": "página de la panadería",
+  "lang": "es",
+  "cards": [
+    {
+      "title": "El título",
+      "status": "Tú decides",
+      "text": "Es lo primero que lee la gente al entrar.",
+      "question": "¿Cuál suena a ti?",
+      "options": [
+        "Pan por el que vale la pena madrugar (mi favorito)",
+        "Horneado a las cinco, se acaba al mediodía",
+        "La panadería de tu barrio"
+      ]
+    },
+    {
+      "title": "Qué se puede pedir por internet",
+      "status": "Tú decides",
+      "question": "¿Qué quieres vender en la página?",
+      "options": [
+        "Pan",
+        "Tortas por encargo",
+        "Café en grano",
+        "Tarjetas de regalo"
+      ],
+      "multi": true
+    },
+    {
+      "title": "¿Algo que deba saber?",
+      "question": "Horarios, alergias, cosas que no quieres ver nunca en la página."
+    }
+  ]
+}

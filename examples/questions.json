@@ -1,0 +1,26 @@
+{
+  "title": "Help me finish your bakery's website",
+  "intro": "Three quick decisions and I can keep going.",
+  "chat": "bakery website",
+  "lang": "en",
+  "cards": [
+    {
+      "title": "The headline",
+      "status": "You decide",
+      "text": "It's the first thing people read when they land on the page.",
+      "question": "Which one sounds like you?",
+      "options": ["Bread worth getting up for (my pick)", "Baked at five, gone by noon", "Your neighborhood bakery"]
+    },
+    {
+      "title": "What people can order online",
+      "status": "You decide",
+      "question": "Which ones do you want to sell on the site?",
+      "options": ["Bread", "Cakes to order", "Coffee beans", "Gift cards"],
+      "multi": true
+    },
+    {
+      "title": "Anything I should know?",
+      "question": "Opening hours, allergies, things you never want to see on the page."
+    }
+  ]
+}
