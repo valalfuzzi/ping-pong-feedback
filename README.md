@@ -6,7 +6,7 @@
 
 Your AI asks you on a page, you tap your answers, and they go back to the chat that asked. Nothing to copy or paste.
 
-![The AI opens a page with three questions; the person taps answers, presses Send, a ball crosses the net and the answers show up in the chat](assets/demo.gif)
+![The AI opens a page with three questions; the person taps answers, presses Send, a square ball crosses the net and the answers show up in the chat](assets/demo.gif)
 
 *Real run with an invented bakery. The chat on the left is a drawing; the page and the answers are the tool working.*
 
@@ -36,6 +36,14 @@ When you need feedback or decisions from me, read /path/to/ping-pong-feedback/SK
 
 **ChatGPT, Claude or Gemini in the browser** can't use it: they can't run commands on your computer.
 
+## It takes your look
+
+The first time, your AI looks for your brand in the project you're working on (your site's colors, your fonts) and dresses the page with it. Three colors are enough. You can also just say: *"Make ping-pong look like my website."*
+
+![The same page in four looks: the default one in light and dark, a bakery in warm orange, and a dark dashboard in green](assets/looks.png)
+
+*The bakery and the dashboard are invented. If it doesn't find your brand, you get the two on top, which are mine.*
+
 ## Try it without an AI
 
 ```bash
@@ -52,7 +60,7 @@ Answer, press Send, and look at your terminal.
 - It shows which chat the answers go to.
 - After you press Send, the page stops existing and the questions file is deleted. `--keep` leaves the file.
 - If that chat was closed, it tells you and leaves you a Copy button.
-- English and Spanish, light and dark.
+- English and Spanish, light and dark, with your own colors and fonts.
 
 ## It's safe because
 
@@ -61,13 +69,15 @@ The page lives on your computer and can't load or send anything over the interne
 <details>
 <summary>Technical background</summary>
 
-- **Stack:** one Python file (standard library only) and one HTML file. Tested on Python 3.9 and 3.14.
+- **Stack:** two small Python files (standard library only) and one HTML file. Tested on Python 3.9 and 3.14.
 - **How it finds the right chat:** it doesn't need to. The chat runs the command and waits; pressing Send makes the command print the answers and exit. Claude Code wakes the chat that started a background command when it ends.
 - **Tested with:** Claude Code on macOS. Other AIs should work the same way because they only need to run a command and read its output, but I haven't tested them yet. I haven't tested Windows or Linux either.
 - **AIs that cut long commands short:** `--out answers.md` saves the answers to a file, so the command can run on its own and the AI reads the file when you say you're done.
 - **Security:** listens on `127.0.0.1` only, random key in the address, checks `Host` and `Origin`, strict content policy, one submission. Previews run in a sandbox and can't send answers.
 - **Limitations:** the page only opens on the computer where the AI is running, so not on your phone. With remote machines (SSH, containers, cloud agents) the browser can't reach it.
-- **Questions format:** in [SKILL.md](SKILL.md).
+- **Your look:** saved in `theme.json`, which stays on your computer. Delete it to go back to the default. It only accepts hex colors and font names, and refuses colors that can't be read.
+- **Fonts:** Instrument Serif, VT323 and Press Start 2P, under the SIL Open Font License (texts in `fonts/`).
+- **Questions and theme format:** in [SKILL.md](SKILL.md).
 - **Tests:** `python3 -m unittest discover -s tests`
 
 </details>

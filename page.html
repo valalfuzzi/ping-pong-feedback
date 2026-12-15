@@ -1,54 +1,79 @@
 <!DOCTYPE html>
-<html lang="__LANG__">
+<html lang="__LANG__" data-look="__LOOK__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>Ping Pong</title>
 <style>
-/* Dark theme: "grafito" from github.com/valalfuzzi/cozy-dark-themes */
-:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#12201c;--soft:#54625d;--line:#c9d3cf;--field:#f3f6f4;--table:#0b6b57;--on:#fff;--ball:#ff7a1a;--pick:#fff0e3;--warn:#a8320f;
---round:ui-rounded,"SF Pro Rounded",Quicksand,Nunito,system-ui,sans-serif}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--card:#202020;--ink:#e6e6e6;--soft:#a3a3a3;--line:rgba(255,255,255,.16);--field:#2c2c2c;--table:#12483c;--pick:#3b2a1d;--warn:#ffb39c}}
+/*__THEME__*/
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 var(--body)}
 .in{max-width:780px;margin:0 auto;padding:0 18px}
 .wide .in{max-width:1200px}
-/* The top of the page is the table: white edges and the line down the middle. */
-.table{background:var(--table);color:var(--on);border-bottom:5px solid var(--on);padding:40px 0 34px}
-h1{font:800 clamp(30px,6vw,46px)/1.06 var(--round);margin:0;text-wrap:balance}
-.table p{margin:12px 0 0;max-width:62ch}
-#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-button{font:600 17px/1.2 var(--round);min-height:44px;padding:8px 18px;border-radius:99px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+.top{padding:44px 0 6px}
+h1{font:700 clamp(32px,6vw,48px)/1.08 var(--title);margin:0;text-wrap:balance}
+.top p{margin:14px 0 0;max-width:62ch}
+#tabs{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+button{font:600 16px/1.2 var(--label);min-height:44px;padding:8px 18px;border-radius:var(--radius);border:2px solid var(--border);background:var(--surface);color:var(--text);box-shadow:var(--shadow-s);cursor:pointer}
+button:active{transform:translate(2px,2px)}
 button:disabled{opacity:.6;cursor:default}
-#tabs [aria-selected=true]{background:#fff;color:#0b4f41;border-color:#fff}
-:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
-main{padding:10px 0 170px}
+#tabs [aria-selected=true]{background:var(--button);color:var(--on-button);border-color:var(--button)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main{padding:6px 0 200px}
 p{margin:0 0 12px;white-space:pre-line}
 a{color:inherit;text-underline-offset:3px}
-.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px;margin:20px 0}
-.card small{font-size:15px;color:var(--soft)}
-h2{font:750 23px/1.2 var(--round);margin:0 0 8px}
+.card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin:26px 0;position:relative}
+.card>header{display:flex;justify-content:space-between;gap:12px;background:var(--header);color:var(--on-header);border-bottom:2px solid var(--border);border-radius:max(0px,calc(var(--radius) - 2px)) max(0px,calc(var(--radius) - 2px)) 0 0;padding:6px 20px;font:15px/1.5 var(--label)}
+.card>div{padding:20px}
+h2{font:700 24px/1.2 var(--title);margin:0 0 8px}
 fieldset{border:0;padding:0;margin:16px 0}
 legend{padding:0;margin-bottom:10px;font-weight:600}
 .ask{font-weight:600}
-.opt{display:flex;gap:12px;align-items:center;min-height:48px;padding:10px 14px;margin-bottom:8px;border:2px solid var(--line);border-radius:12px;cursor:pointer}
-.opt:hover{border-color:var(--soft)}
-.opt:has(:checked){background:var(--pick);border-color:var(--ball)}
-.opt input{width:20px;height:20px;flex:none;accent-color:#c9540a}
-textarea{display:block;width:100%;min-height:80px;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);resize:vertical}
-iframe{display:block;width:100%;height:72vh;margin-top:20px;border:2px solid var(--line);border-radius:12px;background:#fff}
-#bar{position:fixed;inset:auto 0 0;background:var(--table);color:var(--on);border-top:5px solid var(--on)}
-#row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:14px;max-width:1200px}
+.opt{display:flex;gap:12px;align-items:center;min-height:48px;padding:10px 14px;margin-bottom:8px;border:2px solid var(--border);border-radius:calc(var(--radius)*.7);cursor:pointer}
+.opt:hover{border-color:var(--text)}
+.opt:has(:checked){background:var(--pick);border-color:var(--accent)}
+.opt input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+textarea{display:block;width:100%;min-height:80px;font:inherit;padding:12px 14px;border:2px solid var(--border);border-radius:calc(var(--radius)*.7);background:var(--bg);color:var(--text);resize:vertical}
+::placeholder{color:var(--muted);opacity:1}
+iframe{display:block;width:100%;height:72vh;margin-top:22px;border:2px solid var(--border);border-radius:var(--radius);background:#fff}
+#bar{position:fixed;inset:auto 0 0;background:var(--bar);color:var(--on-bar);z-index:5}
+#row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:14px;max-width:1200px}
 #msg{flex:1 1 250px}
-#send{background:var(--ball);border-color:var(--ball);color:#241003}
+#bar button{box-shadow:none}
+#copy{background:none;color:inherit;border-color:currentColor}
+#send{background:var(--button);border-color:var(--button);color:var(--on-button)}
+#bar>.in:last-child{max-width:1200px}
 #copybox{margin-bottom:14px;min-height:120px}
-#ball{position:fixed;z-index:9;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--ball);pointer-events:none}
-#net{position:fixed;z-index:8;left:50%;bottom:0;width:4px;background:var(--on);transform-origin:bottom}
+@media(max-width:600px){#msg{flex-basis:100%}}
+/* Pong: a square ball and a dotted net. */
+#ball{position:fixed;z-index:9;left:0;top:0;width:24px;height:24px;background:var(--ball);border:2px solid var(--text);pointer-events:none}
+#net{position:fixed;z-index:4;left:50%;bottom:0;width:0;border-left:6px dashed var(--text);transform-origin:bottom}
+/* Only the default look: type sizes for its fonts, the highlighter, the tape and the torn edge. */
+[data-look=default]{
+  body{font-size:21px;line-height:1.35}
+  h1{font-weight:400;font-size:clamp(42px,8vw,72px);line-height:1.06;isolation:isolate}
+  h1 em{position:relative;z-index:-1;background:#f4e1a1;color:#14110f;padding:0 .14em .08em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  h2{font-weight:400;font-size:33px;line-height:1.1}
+  legend,.ask{font-weight:400}
+  button{font-weight:400;font-size:11px;text-transform:uppercase;padding:10px 16px}
+  .card>header{font-size:9px;text-transform:uppercase;padding:8px 20px}
+  #tabs button{color:#14110f;border-color:#14110f}
+  #tabs button:nth-child(4n+1){background:#b8e6b8;rotate:-1deg}
+  #tabs button:nth-child(4n+2){background:#f7c6d2;rotate:1deg}
+  #tabs button:nth-child(4n+3){background:#d8c8f0;rotate:-.6deg}
+  #tabs button:nth-child(4n){background:#cfe4f2;rotate:.8deg}
+  #tabs [aria-selected=true]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;rotate:0deg;translate:0 -4px}
+  .card::after{content:"";position:absolute;width:92px;height:22px;top:-15px;right:110px;background:#f7c6d2;opacity:.85;rotate:2.5deg}
+  .card:nth-child(3n+2)::after{background:#b8e6b8;right:auto;left:46%;rotate:-3deg}
+  .card:nth-child(3n)::after{background:#d8c8f0;right:150px;rotate:-2deg}
+  #bar::before{content:"";position:absolute;inset:-13px 0 auto;height:14px;background:inherit;clip-path:polygon(0 60%,6% 20%,13% 70%,21% 10%,30% 65%,38% 25%,47% 80%,55% 15%,64% 60%,72% 5%,80% 70%,88% 30%,95% 75%,100% 35%,100% 100%,0 100%)}
+  #msg::before{content:"\25B8  ";color:#f4e1a1}
+}
 </style>
 </head>
 <body>
-<header class="table"><div class="in">
+<header class="top"><div class="in">
 <h1 id="title"></h1>
 <p id="intro"></p>
 <div id="tabs" role="tablist"></div>
@@ -82,6 +107,9 @@ const ans=id=>A[id]||={pick:[],note:''};
 const to=D.chat?T.chat(D.chat):T.here;
 
 document.title=$('title').textContent=D.title;
+if(document.documentElement.dataset.look==='default'){ // the last word gets the highlighter
+  const w=D.title.trim().split(/\s+/),last=w.pop();$('title').replaceChildren(w.length?w.join(' ')+' ':'',el('em',{textContent:last}));
+}
 $('intro').textContent=D.intro;$('intro').hidden=!D.intro;
 $('send').textContent=T.send;$('copy').textContent=T.copy;$('copybox').setAttribute('aria-label',T.all);
 
@@ -108,8 +136,7 @@ function text(){
 }
 
 function card(c){
-  const a=ans(c.id),s=el('section',{className:'card'});
-  if(c.status)s.append(el('small',{textContent:c.status}));
+  const a=ans(c.id),s=el('div');
   s.append(el('h2',{textContent:c.title}));
   if(c.text)s.append(el('p',{textContent:c.text}));
   for(const l of c.links)s.append(el('p',{},el('a',{href:l.url,textContent:l.label,target:'_blank',rel:'noreferrer'})));
@@ -125,7 +152,8 @@ function card(c){
   const n=el('textarea',{value:a.note,placeholder:T.notes});
   n.setAttribute('aria-label',T.about+c.title);
   n.oninput=()=>{a.note=n.value;save()};
-  s.append(n);return s;
+  s.append(n);
+  return el('section',{className:'card'},el('header',{},el('span',{textContent:c.status}),el('span',{textContent:`${all.indexOf(c)+1}/${all.length}`})),s);
 }
 
 const views=D.tabs.map((t,i)=>{
@@ -144,10 +172,10 @@ $('tabs').hidden=D.tabs.length<2;show(0);
 async function serve(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const b=$('send').getBoundingClientRect(),bar=$('bar').getBoundingClientRect(),W=innerWidth;
-  const ball=el('div',{id:'ball'}),net=el('div',{id:'net'});net.style.height=bar.height+46+'px';
+  const ball=el('div',{id:'ball'}),net=el('div',{id:'net'});net.style.height=bar.height+70+'px';
   document.body.append(net,ball);
   net.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:180,easing:'cubic-bezier(.2,.9,.3,1.25)'});
-  const x0=b.left+b.width/2-13,y0=b.top+b.height/2-13,floor=bar.top-26,hit=W*.24,frames=[];
+  const x0=b.left+b.width/2-12,y0=b.top+b.height/2-12,floor=bar.top-34,hit=W*.24,frames=[];
   const arc=(x1,y1,x2,y2,h,from,to)=>{for(let k=0;k<=14;k++){const t=k/14;
     frames.push({offset:from+(to-from)*t,transform:`translate(${x1+(x2-x1)*t}px,${y1+(y2-y1)*t-h*4*t*(1-t)}px)`})}};
   arc(x0,y0,hit,floor,190,0,.62);arc(hit,floor,-60,floor-70,80,.62,1);

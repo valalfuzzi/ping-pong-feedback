@@ -6,7 +6,7 @@
 
 Tu IA te pregunta en una página, tocas tus respuestas y vuelven solas al chat que preguntó. No hay nada que copiar ni pegar.
 
-![La IA abre una página con tres preguntas; la persona toca sus respuestas, presiona Send, una pelota cruza la malla y las respuestas aparecen en el chat](assets/demo.gif)
+![La IA abre una página con tres preguntas; la persona toca sus respuestas, presiona Send, una pelota cuadrada cruza la malla y las respuestas aparecen en el chat](assets/demo.gif)
 
 *Corrida real con una panadería inventada. El chat de la izquierda es un dibujo; la página y las respuestas son la herramienta funcionando.*
 
@@ -36,6 +36,14 @@ Cuando necesites mi opinión o que decida algo, lee /ruta/a/ping-pong-feedback/S
 
 **ChatGPT, Claude o Gemini en el navegador** no lo pueden usar: no pueden correr comandos en tu computadora.
 
+## Toma tu diseño
+
+La primera vez, tu IA busca tu marca en el proyecto en el que estás trabajando (los colores de tu web, tus fuentes) y viste la página con eso. Con tres colores alcanza. También le puedes decir: *«Haz que ping-pong se vea como mi web»*.
+
+![La misma página con cuatro diseños: el de fábrica en claro y oscuro, una panadería en naranja cálido y un tablero oscuro en verde](assets/looks.png)
+
+*La panadería y el tablero son inventados. Si no encuentra tu marca, te salen los dos de arriba, que son los míos.*
+
 ## Pruébalo sin una IA
 
 ```bash
@@ -52,7 +60,7 @@ Responde, presiona Enviar y mira tu terminal.
 - Te dice a qué chat van las respuestas.
 - Cuando envías, la página deja de existir y el archivo de preguntas se borra. Con `--keep` el archivo se queda.
 - Si ese chat se cerró, te avisa y te deja un botón de Copiar.
-- En español y en inglés, claro y oscuro.
+- En español y en inglés, claro y oscuro, con tus colores y tus fuentes.
 
 ## Es seguro porque
 
@@ -61,13 +69,15 @@ La página vive en tu computadora y no puede cargar ni mandar nada por internet.
 <details>
 <summary>Detalles técnicos</summary>
 
-- **Stack:** un archivo de Python (solo biblioteca estándar) y uno de HTML. Probado en Python 3.9 y 3.14.
+- **Stack:** dos archivos chiquitos de Python (solo biblioteca estándar) y uno de HTML. Probado en Python 3.9 y 3.14.
 - **Cómo encuentra el chat correcto:** no le hace falta buscarlo. El chat corre el comando y espera; al presionar Enviar, el comando imprime las respuestas y termina. Claude Code despierta al chat que lanzó un comando en segundo plano cuando ese comando termina.
 - **Probado con:** Claude Code en macOS. Otras IA deberían funcionar igual, porque solo tienen que correr un comando y leer lo que imprime, pero todavía no las he probado. Tampoco Windows ni Linux.
 - **IA que cortan los comandos largos:** `--out respuestas.md` guarda las respuestas en un archivo. Así el comando corre por su cuenta y la IA lee el archivo cuando le dices que terminaste.
 - **Seguridad:** escucha solo en `127.0.0.1`, lleva una llave al azar en la dirección, revisa `Host` y `Origin`, tiene una política de contenido estricta y acepta un solo envío. Las vistas previas corren aisladas y no pueden enviar respuestas.
 - **Limitaciones:** la página solo abre en la computadora donde corre la IA, así que no en tu celular. Con máquinas remotas (SSH, contenedores, agentes en la nube) el navegador no llega.
-- **Formato de las preguntas:** en [SKILL.md](SKILL.md) (en inglés).
+- **Tu diseño:** se guarda en `theme.json`, que se queda en tu computadora. Bórralo para volver al de fábrica. Solo acepta colores hex y nombres de fuentes, y rechaza colores que no se puedan leer.
+- **Fuentes:** Instrument Serif, VT323 y Press Start 2P, con licencia SIL Open Font License (los textos están en `fonts/`).
+- **Formato de las preguntas y del diseño:** en [SKILL.md](SKILL.md) (en inglés).
 - **Pruebas:** `python3 -m unittest discover -s tests`
 
 </details>

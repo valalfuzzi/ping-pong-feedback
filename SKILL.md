@@ -61,6 +61,38 @@ person to tell you when they have sent it, then read that file and delete it.
   Everything in its folder can be loaded by it, so keep it in a folder of its own.
   Previews are never deleted.
 
+## The look: use the person's own
+
+The page should look like it belongs to them. Before the first page, check for `theme.json` in
+the folder of this file:
+
+- **It exists:** it's used on its own. Do nothing.
+- **It doesn't:** look in the current project for their design: a brand guide or `DESIGN.md`,
+  CSS variables, a Tailwind config, the styles of their site. If you find it, write
+  `theme.json` with their real values and tell them in one line that the page now uses their
+  look. If you find nothing, use the default look; don't invent a brand for them and don't
+  stop to ask.
+- **This project has a different brand than the saved one:** put the same object in the
+  questions file as `"theme"`, for that page only. `"theme": false` gives the default look.
+
+```json
+{
+  "colors": {"bg": "#fff8f0", "text": "#3b2314", "accent": "#d9480f"},
+  "dark": {"bg": "#1f1610", "text": "#f6e9dc", "accent": "#ff9d5c"},
+  "fonts": {"title": "Georgia", "body": "Avenir Next", "titleFile": "fonts/brand.woff2"},
+  "radius": 16,
+  "shadow": "soft"
+}
+```
+
+- Only `bg`, `text` and `accent` are required, as hex colors. You can also set `surface`
+  (cards), `border`, `header` (top of each card), `bar` (bottom bar) and `button`.
+- `dark` is for when their computer is in dark mode. Leave it out if they have no dark look.
+- `fonts` are names of fonts installed on their computer. For any other font, give a local
+  file with `titleFile` or `bodyFile` (path relative to the JSON). Nothing loads from the internet.
+- `radius` is 0 to 40. `shadow` is `none`, `soft` or `hard`.
+- If text would be hard to read, the command stops and says which color to change.
+
 ## Write it so it's easy to answer
 
 - One card per decision. Plain words, no jargon the person hasn't used.
